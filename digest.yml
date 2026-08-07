@@ -1,0 +1,31 @@
+name: Daily Digest
+
+on:
+  schedule:
+    # Cron is ALWAYS in UTC. 11:00 UTC = 7:00 AM US Eastern in summer (EDT),
+    # 6:00 AM in winter (EST). Adjust the hour to taste.
+    - cron: "0 11 * * *"
+  workflow_dispatch: {}   # lets you trigger it by hand from the Actions tab
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build and send digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_USER:        ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT:         ${{ secrets.RECIPIENT }}
+          DIGEST_MODEL: "claude-sonnet-5"
+          DIGEST_TZ: "America/New_York"
+        run: python digest.py
